@@ -43,7 +43,9 @@ const candyMap = {
   "マンキー": "マンキーのアメ",
   "オコリザル": "マンキーのアメ",
   "ガーディ": "ガーディのアメ",
+  "ガーディ(ヒスイのすがた)": "ガーディのアメ",
   "ウインディ": "ガーディのアメ",
+  "ウインディ(ヒスイのすがた)": "ガーディのアメ",
   "マダツボミ": "マダツボミのアメ",
   "ウツドン": "マダツボミのアメ",
   "ウツボット": "マダツボミのアメ",
@@ -302,7 +304,9 @@ const nationalDex = {
   "マンキー": 56,
   "オコリザル": 57,
   "ガーディ": 58,
+  "ガーディ(ヒスイのすがた)": 58,
   "ウインディ": 59,
+  "ウインディ(ヒスイのすがた)": 59,
   "マダツボミ": 69,
   "ウツドン": 70,
   "ウツボット": 71,
@@ -516,4 +520,17 @@ const nationalDex = {
   "ハルクジラ": 975,
   "ドオー": 980
 };
-if(typeof module!=='undefined'&&module.exports)module.exports={candyMap,nationalDex};
+// ヒスイの2種は通常のすがたと図鑑番号・アメを共有する。
+const hisuianGrowlitheLine=(()=>{
+ const ingredients=[
+  [{id:'Herb',name:'げきからハーブ',amount:1}],
+  [{id:'Herb',name:'げきからハーブ',amount:2},{id:'Mushroom',name:'あじわいキノコ',amount:2}],
+  [{id:'Herb',name:'げきからハーブ',amount:4},{id:'Mushroom',name:'あじわいキノコ',amount:3},{id:'Ginger',name:'あったかジンジャー',amount:4}]
+ ];
+ const common={berry:'オボンのみ',sleepType:'すやすや',ingredients};
+ return {
+  'ガーディ(ヒスイのすがた)':{...common,frequency:4400,evolvesTo:'ウインディ(ヒスイのすがた)'},
+  'ウインディ(ヒスイのすがた)':{...common,frequency:2600,evolvesTo:null}
+ };
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports={candyMap,nationalDex,hisuianGrowlitheLine};

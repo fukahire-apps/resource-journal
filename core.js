@@ -32,7 +32,7 @@ const CandyCore = (() => {
  const profileDefault=species=>({level:1,nature:species==='ミュウ'?'きまぐれ':'',skillLevel:1,subskills:['','','','','']});
  const recordProfile=p=>p.profile||{...profileDefault(p.species),nature:p.species==='ミュウ'?'きまぐれ':'未設定'};
  // 0個のスキル発動も保存対象。獲得数だけを理由に履歴を削除しません。
- const skillCap=species=>species==='デリバード'||shardType(species)==='lucky'?7:8;
+ const skillCap=species=>SK.find(SK.defaultId(species))?.maxLevel??(species==='デリバード'||shardType(species)==='lucky'?7:8);
  const profileValid=(p,species,legacy=false)=>p&&Number.isInteger(p.level)&&p.level>=1&&p.level<=100&&typeof p.nature==='string'&&p.nature.length>0&&(species!=='ミュウ'||p.nature==='きまぐれ')&&Number.isInteger(p.skillLevel)&&p.skillLevel>=1&&p.skillLevel<=(legacy?8:skillCap(species))&&Array.isArray(p.subskills)&&p.subskills.length===5&&p.subskills.every(x=>typeof x==='string')&&new Set(p.subskills.filter(Boolean)).size===p.subskills.filter(Boolean).length;
  function eventFor(events,day,method){const e=events.find(e=>e.start<=day&&day<=e.end&&(e.target==='both'||e.target===method));return e?{id:e.id,name:e.name,multiplier:e.multiplier,boost:e.boost}:{id:null,name:'通常',multiplier:1,boost:0};}
  // リサーチEXPの加算条件は記録時のレベルで決まります。
@@ -118,7 +118,9 @@ const CandyCore = (() => {
    if(!r||typeof r.id!=='string'||rids.has(r.id)||!['help','mew','delibird','skill'].includes(r.method)||typeof r.datetime!=='string'||!Number.isFinite(Date.parse(r.datetime)))throw Error('履歴');rids.add(r.id);
    const unified=r.activationVersion===1;
    if(unified){const f=r.resourceFlags;if(!['mew','skill'].includes(r.method)||r.activationId!==r.id||!f||typeof f.candy!=='boolean'||typeof f.shards!=='boolean'||!f.candy&&!f.shards||!Number.isSafeInteger(r.shardAmount)||r.shardAmount<0||r.shardAmount>1000000000||!f.shards&&r.shardAmount!==0||!f.candy&&r.amount!==0||!Number.isInteger(r.recordedSkillLevel)||r.recordedSkillLevel<1||r.recordedSkillLevel>8||typeof r.outcomeSkillId!=='string'||r.outcomeSkillId&&!SK.find(r.outcomeSkillId)||!r.context?.actor||r.method==='mew'&&r.amount<1)throw Error('統合スキル記録');}
-   const noCandy=(unified&&r.amount===0)||(r.method==='delibird'&&r.amount===0&&r.slot===6)||(r.method==='mew'&&r.amount===0&&r.slot===null&&(r.firedSkill!==undefined||r.registeredMainSkill!==undefined));
+   const skillOnly=r.skillOnlyActivation===true;
+   if(skillOnly&&(r.method!=='skill'||r.amount!==0||r.slot!==null||r.pokemonId!==null||r.candy!==null||!r.context?.actor||!Number.isInteger(r.context.actorSlot)||r.mainSkillId!==SK.id(SK.forPokemon(r.context.actor))||!SK.find(r.mainSkillId)))throw Error('メインスキル発動履歴');
+   const noCandy=skillOnly||(unified&&r.amount===0)||(r.method==='delibird'&&r.amount===0&&r.slot===6)||(r.method==='mew'&&r.amount===0&&r.slot===null&&(r.firedSkill!==undefined||r.registeredMainSkill!==undefined));
    if(r.recordedSkillLevel!==undefined&&(!Number.isInteger(r.recordedSkillLevel)||r.recordedSkillLevel<1||r.recordedSkillLevel>8))throw Error('記録時スキルLv');
    if(r.registeredMainSkill!==undefined&&(typeof r.registeredMainSkill!=='string'||!r.registeredMainSkill.trim()))throw Error('記録時メインスキル');
    if(r.firedSkill!==undefined&&(r.method!=='mew'||!mewSkills.slice(1).includes(r.firedSkill)||!r.context||!Number.isSafeInteger(r.shardAmount)||r.shardAmount<0||r.shardAmount>1000000000||(SK.id(r.firedSkill)==='dream_shard_s'?r.shardAmount===0:r.shardAmount!==0)))throw Error('ミュウ発動スキル');

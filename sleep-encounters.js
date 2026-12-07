@@ -6,6 +6,14 @@ const SleepEncounters=(()=>{
  // 2026-11-16 15:00 JST release; official appearance fields and sleep type.
  const newPokemonReleaseAt='2026-11-16T15:00:00+09:00';
  for(const field of ['ワカクサ本島','シアンの砂浜','アンバー渓谷','ワカクサ本島EX','シアンの砂浜EX'])data[field]['すやすや'].push('モンメン','エルフーン');
+ // 公式発表の5フィールド。研究日だけの入力では、登場日の15時以降も手入力で記録できる。
+ const hisuianReleaseAt='2026-12-07T15:00:00+09:00';
+ const hisuianForms=new Set(['ガーディ(ヒスイのすがた)','ウインディ(ヒスイのすがた)']);
+ for(const field of ['ワカクサ本島','トープ洞窟','ウノハナ雪原','ワカクサ本島EX','シアンの砂浜EX'])data[field]['すやすや'].push(...hisuianForms);
+ function available(species,when){
+  if(!hisuianForms.has(species)||!when)return true;
+  return /^\d{4}-\d{2}-\d{2}$/.test(when)?when>=hisuianReleaseAt.slice(0,10):new Date(when)>=new Date(hisuianReleaseAt);
+ }
  const userConfirmed=[["ワカクサ本島","ぐっすり","モウカザル"],["ワカクサ本島","ぐっすり","ゴウカザル"],["トープ洞窟","ぐっすり","モウカザル"],["トープ洞窟","ぐっすり","ゴウカザル"],["アンバー渓谷","ぐっすり","モウカザル"],["アンバー渓谷","ぐっすり","ゴウカザル"],["ワカクサ本島EX","ぐっすり","モウカザル"],["ワカクサ本島EX","ぐっすり","ゴウカザル"]];
  // ユーザー指定（2026-10-22）：表記を既存のEXフィールド名に合わせる。
  for(const field of ['ワカクサ本島','ウノハナ雪原','ゴールド旧発電所','ワカクサ本島EX'])for(const name of ['ムウマ','ムウマージ']){if(!data[field]['うとうと'].includes(name)){data[field]['うとうと'].push(name);userConfirmed.push([field,'うとうと',name]);}}
@@ -21,5 +29,5 @@ const SleepEncounters=(()=>{
   if(type&&types.has(species)&&!types.get(species).has(type))return 'different_type';
   return 'unknown';
  }
- const api={data,userConfirmed,status,hasType,newPokemonReleaseAt};if(typeof module!=='undefined'&&module.exports)module.exports=api;return api;
+ const api={data,userConfirmed,status,hasType,available,newPokemonReleaseAt};if(typeof module!=='undefined'&&module.exports)module.exports=api;return api;
 })();
